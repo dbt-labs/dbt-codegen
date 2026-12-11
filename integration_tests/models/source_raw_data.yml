@@ -1,0 +1,9 @@
+version: 2
+
+sources:
+  - name: raw_data_source
+    schema: "{{ target.schema ~ '_raw_data' }}"
+    tables:
+      - name: aliased_a_relation
+        identifier: data__a_relation
+      - name: nonexistent_table

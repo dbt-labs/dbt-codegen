@@ -11,6 +11,9 @@ Macros that generate dbt code, and log it to the command line.
   - [generate_source (source)](#generate_source-source)
     - [Arguments](#arguments)
     - [Usage:](#usage)
+  - [get_existing_source_schemas (source)](#get_existing_source_schemas-source)
+    - [Arguments](#arguments-1)
+    - [Updating existing source YAML files in place](#updating-existing-source-yaml-files-in-place)
   - [generate_base_model (source)](#generate_base_model-source)
     - [Arguments:](#arguments-1)
     - [Usage:](#usage-1)
@@ -147,6 +150,41 @@ sources:
 ```
 
 3. Paste the output in to a schema `.yml` file, and refactor as required.
+
+## get_existing_source_schemas ([source](macros/get_existing_source_schemas.sql))
+
+This macro inspects sources already defined in your dbt project (`graph.sources`), queries the warehouse for each table's columns and `data_type`s (respecting configured `database`, `schema`, `identifier`, and `quoting`), and logs a deterministic JSON payload.
+
+Pair it with [scripts/update_source_yaml.py](scripts/update_source_yaml.py) to backfill missing columns and `data_type`s into existing source `.yml` files in place—preserving existing descriptions, `data_tests`, freshness, comments, formatting, and Jinja expressions (such as `{{ doc(...) }}` or `{{ env_var(...) }}`).
+
+### Arguments
+
+- `source_names` (optional, default=None): A list of source names to include. Defaults to all sources in the project.
+- `table_names` (optional, default=None): A list of source table names (matching YAML `name`) to include. Defaults to all tables.
+- `case_sensitive_cols` (optional, default=False): Whether to preserve warehouse column name casing instead of lowercasing.
+- `include_data_types` (optional, default=True): Whether to include each column's `data_type` formatted for the target adapter.
+- `package_name` (optional, default=None): Package to inspect. Defaults to the current root `project_name` (pass `'*'` to include all packages).
+
+### Updating existing source YAML files in place
+
+Pipe the macro output directly into [scripts/update_source_yaml.py](scripts/update_source_yaml.py) (uses `ruamel.yaml` for round-trip YAML editing, with PEP 723 metadata for `uv run`):
+
+```bash
+dbt --quiet run-operation codegen.get_existing_source_schemas \
+  | uv run dbt_packages/codegen/scripts/update_source_yaml.py --project-dir .
+```
+
+To preview changes without modifying files, pass `--dry-run` (or `--check` in CI to exit with status `1` if any files are out of sync):
+
+```bash
+dbt --quiet run-operation codegen.get_existing_source_schemas \
+  | uv run dbt_packages/codegen/scripts/update_source_yaml.py --project-dir . --dry-run
+```
+
+Useful script options:
+- `--stale-columns {flag,keep,remove}` (default: `flag`): Controls columns present in YAML but absent in the warehouse—`flag` keeps them and prints warnings, `keep` silently keeps them, and `remove` deletes them from YAML.
+- `--overwrite-data-types`: Overwrite existing non-empty `data_type` values when they differ from the warehouse (by default, only missing `data_type`s are filled and mismatches are warned).
+- `--case-sensitive-match`: Match existing YAML column names case-sensitively (by default, matching is case-insensitive and preserves existing YAML column name casing).
 
 ## generate_base_model ([source](macros/generate_base_model.sql))
 
