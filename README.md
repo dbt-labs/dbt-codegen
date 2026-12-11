@@ -29,6 +29,8 @@ Macros that generate dbt code, and log it to the command line.
   - [generate_unit_test_template (source)](#generate_unit_test_template-source)
     - [Arguments:](#arguments-6)
     - [Usage:](#usage-6)
+- [Agent Skills](#agent-skills)
+  - [update-source-yaml (source)](#update-source-yaml-source)
 - [Contributing](#contributing)
 
 # Installation instructions
@@ -435,6 +437,45 @@ unit_tests:
 
 4. Create a new YAML file with the compiled or logged code.
 5. Add column values for the given inputs and expected output.
+
+# Agent Skills
+
+## update-source-yaml ([source](skills/update-source-yaml/SKILL.md))
+
+This package ships an [Agent Skill](skills/update-source-yaml/SKILL.md) with a bundled PEP 723 round-trip YAML merge script ([merge_source_yaml.py](skills/update-source-yaml/scripts/merge_source_yaml.py)) for backfilling and refreshing `columns` and `data_type` on **existing** source `.yml` files without losing descriptions, `data_tests`, freshness, `identifier` overrides, comments, formatting, or Jinja expressions.
+
+### Installing the skill (dbt v2)
+
+When `dbt-labs/codegen` is in your `packages.yml`, dbt v2 automatically installs its skills into your configured AI provider directory on `dbt deps`:
+
+```bash
+dbt deps --ai-provider claude
+```
+
+(Or set `flags: { ai_provider: claude }` in `dbt_project.yml`. Supported providers include `wizard`, `claude`, `codex`, `cursor`, `gemini`, `openai`.)
+
+### Running the bundled merge script directly
+
+You can also invoke the bundled PEP 723 script directly with `uv run` (dependencies are resolved automatically):
+
+```bash
+# 1. Plan `codegen.generate_source` calls for all existing sources in the project
+dbt parse
+uv run dbt_packages/codegen/skills/update-source-yaml/scripts/merge_source_yaml.py \
+  plan --manifest target/manifest.json --format shell
+
+# 2. Or pipe a single `codegen.generate_source` call directly into an existing file
+dbt --quiet run-operation codegen.generate_source \
+  --args '{"schema_name": "raw_jaffle_shop", "generate_columns": true}' \
+  | uv run dbt_packages/codegen/skills/update-source-yaml/scripts/merge_source_yaml.py \
+      merge --target models/staging/jaffle_shop/_sources.yml
+```
+
+Key `merge` options:
+- `--stale-columns {flag,keep,remove}` (default: `flag`): Controls columns present in YAML but absent in the warehouse (`flag` keeps them and warns, `keep` silently keeps them, `remove` deletes them).
+- `--overwrite-data-types`: Overwrite existing non-empty `data_type` values when they differ from the warehouse (default: fill missing only and warn on mismatches).
+- `--add-missing-tables`: Append warehouse tables not yet listed in the target YAML file (default: update existing tables only).
+- `--dry-run` / `--check`: Preview unified diffs without writing files (`--check` exits with code `1` if changes are needed).
 
 ## Contributing
 
