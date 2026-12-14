@@ -5,7 +5,6 @@
 {#-
     One list for every warehouse: the reserved words of all four pages below, combined.
     A word only some warehouses reserve is quoted on all of them, which is still valid SQL.
-    Entries are uppercase because callers compare them with `column | upper`.
 
     https://docs.snowflake.com/en/sql-reference/reserved-keywords
     https://www.postgresql.org/docs/current/sql-keywords-appendix.html

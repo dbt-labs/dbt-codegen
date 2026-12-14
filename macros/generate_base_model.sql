@@ -8,7 +8,7 @@
 
 {%- set columns = adapter.get_columns_in_relation(source_relation) -%}
 {% set column_names=columns | map(attribute='name') %}
-{%- set reserved_keywords = codegen.get_reserved_keywords() -%}
+{%- set reserved_keywords = codegen.get_reserved_keywords() | map('upper') | list -%}
 {%- set rendered_columns = [] -%}
 {%- for column in column_names -%}
     {%- if case_sensitive_cols or (column | upper) in reserved_keywords -%}
