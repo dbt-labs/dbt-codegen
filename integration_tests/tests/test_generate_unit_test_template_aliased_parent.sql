@@ -3,6 +3,7 @@
   )
 %}
 
+-- depends_on: {{ ref('aliased_parent') }}
 -- depends_on: {{ ref('child_of_aliased_parent') }}
 
 {% set expected_model_yaml %}
