@@ -161,6 +161,8 @@ model.
 - `case_sensitive_cols ` (optional, default=False): Whether your source table has case sensitive column names. If true, keeps the case of the column names from the source.
 - `materialized` (optional, default=None): Set materialization style (e.g. table, view, incremental) inside of the model's `config` block. If not set, materialization style will be controlled by `dbt_project.yml`
 
+Columns named with a word that Snowflake, Postgres, BigQuery or Redshift reserves, such as `order` or `group`, are quoted and keep their stored case; to change which words count, override `get_reserved_keywords` with [dispatch](https://docs.getdbt.com/reference/dbt-jinja-functions/dispatch).
+
 ### Usage:
 
 1. Create a source for the table you wish to create a base model on top of.

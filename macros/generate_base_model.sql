@@ -8,6 +8,15 @@
 
 {%- set columns = adapter.get_columns_in_relation(source_relation) -%}
 {% set column_names=columns | map(attribute='name') %}
+{%- set reserved_keywords = codegen.get_reserved_keywords() | map('upper') | list -%}
+{%- set rendered_columns = [] -%}
+{%- for column in column_names -%}
+    {%- if case_sensitive_cols or (column | upper) in reserved_keywords -%}
+        {%- do rendered_columns.append(adapter.quote(column)) -%}
+    {%- else -%}
+        {%- do rendered_columns.append(column | lower) -%}
+    {%- endif -%}
+{%- endfor -%}
 {% set base_model_sql %}
 
 {%- if materialized is not none -%}
@@ -24,12 +33,12 @@ renamed as (
 
     select
         {%- if leading_commas -%}
-        {%- for column in column_names %}
-        {{", " if not loop.first}}{% if not case_sensitive_cols %}{{ column | lower }}{% else %}{{ adapter.quote(column) }}{% endif %}
+        {%- for column in rendered_columns %}
+        {{", " if not loop.first}}{{ column }}
         {%- endfor %}
         {%- else -%}
-        {%- for column in column_names %}
-        {% if not case_sensitive_cols %}{{ column | lower }}{% else %}{{ adapter.quote(column) }}{% endif %}{{"," if not loop.last}}
+        {%- for column in rendered_columns %}
+        {{ column }}{{"," if not loop.last}}
         {%- endfor -%}
         {%- endif %}
 

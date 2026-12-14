@@ -41,4 +41,25 @@ create table {{ target_schema }}.codegen_integration_tests__data_source_table_ca
 
 {{ run_query(create_table_sql_case_sensitive) }}
 
+{% set drop_table_sql_keywords %}
+drop table if exists {{ target_schema }}.codegen_integration_tests__data_source_table_keywords {% if target.type == "redshift" %}cascade{% endif %}
+{% endset %}
+
+{{ run_query(drop_table_sql_keywords) }}
+
+{#- Snowflake stores unquoted names in uppercase, so its keyword columns are created that way too. #}
+{% set order_col = "ORDER" if target.type == "snowflake" else "order" %}
+{% set group_col = "GROUP" if target.type == "snowflake" else "group" %}
+
+{% set create_table_sql_keywords %}
+create table {{ target_schema }}.codegen_integration_tests__data_source_table_keywords as (
+    select
+        1 as my_integer_col,
+        2 as {{ adapter.quote(order_col) }},
+        3 as {{ adapter.quote(group_col) }}
+)
+{% endset %}
+
+{{ run_query(create_table_sql_keywords) }}
+
 {% endmacro %}
