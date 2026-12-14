@@ -24,9 +24,9 @@
         {%- set input_columns_list = [] -%}
         {%- set item_dict = codegen.get_resource_from_unique_id(item) -%}
         {%- if item_dict.resource_type == 'source' %}
-            {%- set columns = adapter.get_columns_in_relation(source(item_dict.source_name, item_dict.identifier)) -%}
+            {%- set columns = adapter.get_columns_in_relation(source(item_dict.source_name, item_dict.name)) -%}
         {%- else -%}
-            {%- set columns = adapter.get_columns_in_relation(ref(item_dict.alias)) -%}
+            {%- set columns = adapter.get_columns_in_relation(ref(item_dict.name)) -%}
         {%- endif -%}
         {%- for column in columns -%}
             {{ input_columns_list.append(column.name|lower) }}
@@ -59,10 +59,10 @@ unit_tests:
     {%- for i in range(ns.depends_on_list|length) -%}
         {%- set item_dict = codegen.get_resource_from_unique_id(ns.depends_on_list[i]) -%}
         {% if item_dict.resource_type == 'source' %}
-      - input: source("{{item_dict.source_name}}", "{{item_dict.identifier}}")
+      - input: source("{{item_dict.source_name}}", "{{item_dict.name}}")
         rows:
         {%- else %}
-      - input: ref("{{item_dict.alias}}")
+      - input: ref("{{item_dict.name}}")
         rows:
         {%- endif -%}
         {%- if inline_columns -%}
