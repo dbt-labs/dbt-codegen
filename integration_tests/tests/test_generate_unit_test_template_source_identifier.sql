@@ -11,7 +11,7 @@ unit_tests:
     model: child_of_source_with_identifier
 
     given:
-      - input: source("codegen_integration_tests__data_source_schema", "codegen_integration_tests__data_source_table_with_identifier")
+      - input: source("codegen_integration_tests__renamed_table_source", "codegen_integration_tests__data_source_table_with_identifier")
         rows:
           - my_integer_col: 
             my_bool_col: 
