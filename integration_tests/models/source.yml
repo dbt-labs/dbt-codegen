@@ -11,3 +11,10 @@ sources:
           - name: my_bool_col
             description: My Boolean Column
       - name: codegen_integration_tests__data_source_table_case_sensitive
+
+  # A separate source, so the identifier is not also a declared table name here and source() cannot resolve it.
+  - name: codegen_integration_tests__renamed_table_source
+    schema: "{{ target.schema ~ '__data_source_schema' }}"
+    tables:
+      - name: codegen_integration_tests__data_source_table_with_identifier
+        identifier: codegen_integration_tests__data_source_table
